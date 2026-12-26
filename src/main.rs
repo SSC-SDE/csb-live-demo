@@ -13,6 +13,9 @@ fn main() {
     let mut storage = Storage::default();
     OrderService::new(&mut queue).submit_order("order-101");
     println!("Before worker: {:?}", storage.orders());
-    OrderWorker::new(&mut queue, &mut storage).process_next();
-    println!("After worker: {:?}", storage.orders());
+    if OrderWorker::new(&mut queue, &mut storage).process_next() {
+        println!("After worker: {:?}", storage.orders());
+    } else {
+        println!("No order to process");
+    }
 }
