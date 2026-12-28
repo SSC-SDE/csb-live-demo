@@ -8,9 +8,9 @@ use storage::Storage;
 fn main() {
     let mut storage = Storage::default();
     let mut service = OrderService::new(&mut storage);
-    let blank_accepted = service.submit_order(" ");
-    let valid_accepted = service.submit_order("order-101");
-    println!("Blank order accepted: {blank_accepted}");
-    println!("Valid order accepted: {valid_accepted}");
+    let blank_result = service.submit_order(" ");
+    let valid_result = service.submit_order("order-101");
+    println!("Blank order: {blank_result:?}");
+    println!("Valid order: {valid_result:?}");
     println!("Stored orders: {:?}", storage.orders());
 }
