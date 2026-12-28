@@ -1,3 +1,4 @@
+use crate::order_policy::accepts_order;
 use crate::storage::Storage;
 
 pub struct OrderService<'a> {
@@ -9,8 +10,13 @@ impl<'a> OrderService<'a> {
         Self { storage }
     }
 
-    pub fn submit_order(&mut self, order: &str) {
+    pub fn submit_order(&mut self, order: &str) -> bool {
+        if !accepts_order(order) {
+            return false;
+        }
+
         self.storage.save_order(order);
+        true
     }
 }
 
@@ -19,11 +25,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn submission_saves_immediately_and_preserves_order() {
+    fn accepted_orders_are_saved_immediately_in_order() {
         let mut storage = Storage::default();
         let mut service = OrderService::new(&mut storage);
-        service.submit_order("first");
-        service.submit_order("second");
+        assert!(service.submit_order("first"));
+        assert!(service.submit_order("second"));
         assert_eq!(storage.orders(), ["first", "second"]);
+    }
+
+    #[test]
+    fn blank_orders_do_not_reach_storage() {
+        let mut storage = Storage::default();
+        let mut service = OrderService::new(&mut storage);
+        assert!(!service.submit_order(""));
+        assert!(!service.submit_order(" \t"));
+        assert!(storage.orders().is_empty());
     }
 }
